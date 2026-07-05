@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>综合班级养成系统｜动物·植物·精灵·神兽</title>
+<style>
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"PingFang SC","微软雅黑",sans-serif;
+}
+body {
+  background:#ffe6f2;
+  padding:16px;
+}
+.top-nav {
+  background:#fff;
+  border-radius:999px;
+  padding:12px 20px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:16px;
+  box-shadow:0 1px 4px #00000006;
+  flex-wrap:wrap;
+}
+.nav-logo {
+  width:30px;
+  height:30px;
+  background:#e868a2;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:white;
+  font-weight:bold;
+}
+.class-select-wrap {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.class-select {
+  padding:6px 10px;
+  border-radius:8px;
+  border:1px solid #ffcce0;
+  outline:none;
+  background:#fff;
+}
+.add-class-btn {
+  border:none;
+  background:#e868a2;
+  color:#fff;
+  padding:5px 10px;
+  border-radius:6px;
+  cursor:pointer;
+}
+.nav-btn {
+  padding:6px 12px;
+  border-radius:999px;
+  border:1px solid #ffcce0;
+  background:#fff;
+  color:#666;
+  font-size:13px;
+  cursor:pointer;
+}
+.search-input {
+  flex:1;
+  min-width:240px;
+  padding:7px 14px;
+  border-radius:999px;
+  border:1px solid #ffcce0;
+  outline:none;
+}
+.sidebar-filter {
+  display:flex;
+  gap:10px;
+  margin-bottom:20px;
+}
+.filter-tag {
+  padding:6px 14px;
+  border-radius:999px;
+  background:#fff;
+  border:1px solid #ffcce0;
+  font-size:13px;
+}
+.filter-tag.active {
+  background:#e868a2;
+  color:white;
+  border-color:#e868a2;
+}
+.main-wrap {
+  display:grid;
+  grid-template-columns: 1fr 320px;
+  gap:20px;
+}
+.pet-container {
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap:16px;
+}
+.empty-center-tip {
+  width:100%;
+  height:400px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#d6689c;
+  font-size:14px;
+}
+.pet-card {
+  background:#fff;
+  border-radius:16px;
+  padding:14px;
+  box-shadow:0 2px 8px #ffcce070;
+  border:1px solid #ffe6f2;
+  position:relative;
+}
+.card-egg-state {
+  border:2px dashed #ffb3d1;
+  background:#fff5f9;
+}
+.card-lv1 { border:1px solid #ffe6f2; }
+.card-lv2 { border:2px solid #ffb3d1; box-shadow:0 2px 10px #ffb3d140; }
+.card-lv3 { border:2px solid #e868a2; box-shadow:0 2px 12px #e868a250; }
+.card-lv4 {
+  border:3px solid #ffb860;
+  box-shadow:0 0 16px #ffb86070;
+  animation:shine 2s infinite alternate;
+}
+@keyframes shine {
+  from { box-shadow:0 0 16px #ffb86070; }
+  to { box-shadow:0 0 24px #e868a290; }
+}
+.lv-tag {
+  position:absolute;
+  top:12px;
+  left:12px;
+  background:#ffe6f2;
+  color:#b83b70;
+  font-size:12px;
+  padding:3px 8px;
+  border-radius:999px;
+  font-weight:600;
+}
+.egg-tag {
+  background:#ffe6f2;
+  color:#cc4480;
+}
+.card-more {
+  position:absolute;
+  top:12px;
+  right:12px;
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  border:1px solid #eee;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:12px;
+  color:#999;
+}
+.pet-emoji-box {
+  width:100%;
+  height:130px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:10px 0;
+}
+.emoji-egg { font-size:90px; color:#e868a2; }
+.emoji-lv1 { font-size:70px; }
+.emoji-lv2 { font-size:90px; }
+.emoji-lv3 { font-size:100px; filter:drop-shadow(0 0 4px #e868a2); }
+.emoji-lv4 { font-size:110px; filter:drop-shadow(0 0 6px #e868a2); }
+.student-name {
+  font-size:16px;
+  font-weight:600;
+  color:#222;
+}
+.pet-stage {
+  font-size:12px;
+  color:#cc4480;
+  margin-bottom:10px;
+  font-weight:bold;
+}
+.pet-name {
+  font-size:13px;
+  color:#444;
+  margin:8px 0;
+  line-height:1.5;
+}
+.type-tag {
+  display:inline-block;
+  font-size:11px;
+  padding:2px 6px;
+  border-radius:4px;
+  background:#ffe6f2;
+  color:#b83b70;
+  margin-bottom:6px;
+}
+.bag-info {
+  font-size:13px;
+  color:#cc4480;
+  font-weight:bold;
+  margin-bottom:6px;
+}
+.progress-title {
+  font-size:12px;
+  color:#666;
+  margin-bottom:4px;
+  display:flex;
+  justify-content:space-between;
+}
+.progress-bar-wrap {
+  width:100%;
+  height:6px;
+  background:#ffe6f2;
+  border-radius:999px;
+  overflow:hidden;
+}
+.progress-bar {
+  height:100%;
+  background:#e868a2;
+  border-radius:999px;
+  transition:width 0.3s;
+}
+.card-bottom-info {
+  display:flex;
+  justify-content:space-between;
+  margin-top:10px;
+  font-size:11px;
+  color:#aaa;
+}
+.operate-btn-group {
+  display:flex;
+  gap:6px;
+  margin-top:12px;
+  flex-wrap:wrap;
+}
+.btn-set-score {
+  flex:1;
+  padding:6px;
+  border:none;
+  border-radius:6px;
+  background:#e868a2;
+  color:white;
+  cursor:pointer;
+  font-size:12px;
+}
+.btn-rebirth {
+  flex:1;
+  padding:6px;
+  border:none;
+  border-radius:6px;
+  background:#ffb860;
+  color:white;
+  cursor:pointer;
+  font-size:12px;
+}
+.egg-panel {
+  background:#fff;
+  border-radius:16px;
+  padding:24px;
+  height:calc(100vh - 120px);
+  overflow-y:auto;
+}
+.egg-panel h3 {
+  font-size:16px;
+  margin-bottom:24px;
+  color:#333;
+}
+.egg-item {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:12px;
+  border:1px solid #ffe6f2;
+  border-radius:10px;
+  margin-bottom:10px;
+}
+.egg-icon {
+  font-size:28px;
+}
+.hatch-egg-btn {
+  background:#e868a2;
+  color:white;
+  border:none;
+  padding:6px 10px;
+  border-radius:6px;
+  cursor:pointer;
+}
+.get-egg-btn {
+  width:100%;
+  padding:12px;
+  background:#f28fb8;
+  color:white;
+  border:none;
+  border-radius:10px;
+  margin-top:20px;
+  cursor:pointer;
+  font-size:14px;
+}
+.log-panel {
+  margin-top:30px;
+  border-top:1px solid #ffe6f2;
+  padding-top:20px;
+}
+.log-panel h4 {
+  font-size:14px;
+  margin-bottom:12px;
+  color:#333;
+}
+.log-item {
+  font-size:12px;
+  color:#555;
+  padding:4px 0;
+  line-height:1.5;
+}
+.modal-mask {
+  position:fixed;
+  inset:0;
+  background:#00000040;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:99;
+}
+.modal-box {
+  background:#fff;
+  border-radius:16px;
+  padding:24px;
+  width:500px;
+  max-height:80vh;
+  overflow-y:auto;
+}
+.modal-title {
+  font-size:18px;
+  margin-bottom:16px;
+  color:#333;
+}
+.type-tab-box {
+  display:grid;
+  grid-template-columns: repeat(4,1fr);
+  gap:8px;
+  margin-bottom:16px;
+}
+.type-tab {
+  padding:8px;
+  text-align:center;
+  border:1px solid #ffcce0;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:13px;
+}
+.type-tab.active {
+  background:#e868a2;
+  color:white;
+  border-color:#e868a2;
+}
+.item-option-list {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin:16px 0;
+}
+.item-option {
+  padding:10px;
+  border:1px solid #ffe6f2;
+  border-radius:10px;
+  text-align:center;
+  cursor:pointer;
+}
+.item-option:hover {
+  background:#ffe6f2;
+  border-color:#e868a2;
+}
+.modal-btn-wrap {
+  display:flex;
+  gap:10px;
+  justify-content:flex-end;
+  margin-top:16px;
+}
+.modal-cancel {
+  padding:7px 16px;
+  border-radius:8px;
+  border:1px solid #ddd;
+  background:#fff;
+  cursor:pointer;
+}
+.rank-item {
+  padding:8px 0;
+  border-bottom:1px solid #eee;
+  font-size:14px;
+}
+.input-student-name {
+  width:100%;
+  padding:10px 14px;
+  border-radius:8px;
+  border:1px solid #ffcce0;
+  margin-bottom:16px;
+  font-size:14px;
+}
+</style>
+</head>
+<body>
+<div class="top-nav">
+  <div class="nav-logo">✨</div>
+  <div class="class-select-wrap">
+    <select class="class-select" id="classSelect">
+      <option value="">请选择班级</option>
+    </select>
+    <button class="add-class-btn" id="addClassBtn">+新增班级</button>
+  </div>
+  <button class="nav-btn">批量</button>
+  <button class="nav-btn">名称首字母 ∨</button>
+  <input class="search-input" placeholder="🔍 搜索学生..." />
+  <div class="nav-right-group">
+    <button class="nav-btn" id="shopBtn">综合小卖部</button>
+    <button class="nav-btn" id="rankBtn">学识光荣榜</button>
+    <button class="nav-btn" id="undoBtn">撤回</button>
+    <button class="nav-btn">设置</button>
+  </div>
+</div>
+<div class="sidebar-filter">
+  <div class="filter-tag active">全部 0</div>
+  <div class="filter-tag">未分组 0</div>
+</div>
+<div class="main-wrap">
+  <div class="pet-container" id="mainGarden">
+    <div class="empty-center-tip">还没有培育物，去右侧领取神秘彩蛋</div>
+  </div>
+  <div class="egg-panel" id="eggPanel">
+    <h3>📦 神秘彩蛋仓库</h3>
+    <div id="eggList">
+      <div style="text-align:center;color:#aaa;padding:30px 0;font-size:13px;">暂无彩蛋，点击下方领取</div>
+    </div>
+    <button class="get-egg-btn" id="getRandomEgg">领取神秘彩蛋</button>
+    <div class="log-panel">
+      <h4>📝 班级培育记录</h4>
+      <div id="logList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 选择培育物弹窗：4分类标签切换 + 学生姓名输入框 -->
+<div class="modal-mask" id="selectItemModal">
+  <div class="modal-box">
+    <div class="modal-title">选择培育品类（切换标签）</div>
+    <input class="input-student-name" id="studentNameInput" placeholder="请输入学生姓名，必须填写才能孵化">
+    <div class="type-tab-box">
+      <div class="type-tab active" data-type="animal">小动物</div>
+      <div class="type-tab" data-type="plant">盆栽植物</div>
+      <div class="type-tab" data-type="fairy">自然精灵</div>
+      <div class="type-tab" data-type="god">上古神兽</div>
+    </div>
+    <div class="item-option-list" id="itemOptionBox"></div>
+    <div class="modal-btn-wrap">
+      <button class="modal-cancel" id="cancelSelectItem">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 学识增减弹窗 -->
+<div class="modal-mask" id="scoreModal">
+  <div class="modal-box">
+    <div class="modal-title">喂养/浇灌/修炼增减学识</div>
+    <input class="input-num" id="scoreNumInput" placeholder="正数加分，负数扣分，例：10 / -5">
+    <div class="modal-btn-wrap">
+      <button class="modal-cancel" id="cancelScore">取消</button>
+      <button class="modal-confirm" id="confirmScore">确认修改</button>
+    </div>
+  </div>
+</div>
+
+<!-- 新增班级弹窗 -->
+<div class="modal-mask" id="addClassModal">
+  <div class="modal-box">
+    <div class="modal-title">新增班级</div>
+    <input class="input-name" id="newClassName" placeholder="例如：四年级2班">
+    <div class="modal-btn-wrap">
+      <button class="modal-cancel" id="cancelAddClass">取消</button>
+      <button class="modal-confirm" id="confirmAddClass">添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- 学识光荣榜弹窗 -->
+<div class="modal-mask" id="rankModal">
+  <div class="modal-box">
+    <div class="modal-title">🏆 班级培育学识光荣榜</div>
+    <div id="rankList"></div>
+    <div class="modal-btn-wrap">
+      <button class="modal-cancel" id="closeRank">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 综合小卖部弹窗 -->
+<div class="modal-mask" id="shopModal">
+  <div class="modal-box">
+    <div class="modal-title">🏪 综合培育小卖部</div>
+    <div style="margin-bottom:16px;line-height:1.6;">
+      <p>全品类道具预告：</p>
+      <p>1.饲料/肥料/灵力果实：快速涨学识</p>
+      <p>2.稀有彩蛋、稀有种子、灵蛋兑换</p>
+      <p>3.笼子/花盆/灵域皮肤、外观装饰</p>
+      <p style="margin-top:8px;color:#999;">功能持续开发中，敬请期待！</p>
+    </div>
+    <div class="modal-btn-wrap">
+      <button class="modal-cancel" id="closeShop">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== 四大品类完整配置 =====================
+// 1.小动物20种
+const AnimalConfig = [
+  {id:"chicken",name:"小鸡",type:"animal",stageEmoji:["🥚","🐣","🐥","🐔"]},
+  {id:"rabbit",name:"兔子",type:"animal",stageEmoji:["🥚","🐇","🐰","🐇"]},
+  {id:"goldfish",name:"金鱼",type:"animal",stageEmoji:["🥚","🐟","🐡","🐠"]},
+  {id:"guppy",name:"孔雀鱼",type:"animal",stageEmoji:["🥚","🐟","🐠","🦑"]},
+  {id:"cat",name:"小猫",type:"animal",stageEmoji:["🥚","🐱","🐈","😺"]},
+  {id:"dog",name:"小狗",type:"animal",stageEmoji:["🥚","🐶","🐩","🐕"]},
+  {id:"hamster",name:"仓鼠",type:"animal",stageEmoji:["🥚","🐁","🐹","🐹"]},
+  {id:"parrot",name:"鹦鹉",type:"animal",stageEmoji:["🥚","🐦","🦜","🦜"]},
+  {id:"butterfly",name:"蝴蝶",type:"animal",stageEmoji:["🥚","🐛","🦋","🦋"]},
+  {id:"duck",name:"小鸭子",type:"animal",stageEmoji:["🥚","🦆","🦆","🦢"]},
+  {id:"silkworm",name:"蚕宝宝",type:"animal",stageEmoji:["🥚","🐛","🦋","🧶"]},
+  {id:"squirrel",name:"小松鼠",type:"animal",stageEmoji:["🥚","🐿️","🐿️","🐿️"]},
+  {id:"sheep",name:"小羊",type:"animal",stageEmoji:["🥚","🐑","🐏","🐑"]},
+  {id:"horse",name:"小马",type:"animal",stageEmoji:["🥚","🐎","🐴","🐎"]},
+  {id:"turtle",name:"小乌龟",type:"animal",stageEmoji:["🥚","🐢","🐢","🐢"]},
+  {id:"hedgehog",name:"刺猬",type:"animal",stageEmoji:["🥚","🦔","🦔","🦔"]},
+  {id:"owl",name:"猫头鹰",type:"animal",stageEmoji:["🥚","🐦","🦉","🦉"]},
+  {id:"frog",name:"青蛙",type:"animal",stageEmoji:["🥚","🐸","🐸","🐸"]},
+  {id:"crab",name:"螃蟹",type:"animal",stageEmoji:["🥚","🦀","🦀","🦀"]},
+  {id:"ladybug",name:"瓢虫",type:"animal",stageEmoji:["🥚","🐛","🐞","🐞"]}
+];
+// 2.盆栽植物11种
+const PlantConfig = [
+  {id:"sunflower",name:"向日葵",type:"plant",stageEmoji:["🌰","🌱","🌿","🌻"]},
+  {id:"succulent",name:"多肉",type:"plant",stageEmoji:["🥚","🌵","🪴","🌸"]},
+  {id:"green",name:"绿萝",type:"plant",stageEmoji:["🥜","🌱","🍃","🌿"]},
+  {id:"mint",name:"薄荷",type:"plant",stageEmoji:["🫘","🌱","🌿","🌱"]},
+  {id:"daisy",name:"小雏菊",type:"plant",stageEmoji:["⚪","🌱","🌿","🌼"]},
+  {id:"orchid",name:"兰花",type:"plant",stageEmoji:["🪨","🌱","🎍","🪻"]},
+  {id:"cactus",name:"开花仙人掌",type:"plant",stageEmoji:["🥚","🌵","🌵","🌺"]},
+  {id:"strawberry",name:"草莓",type:"plant",stageEmoji:["🫘","🌱","🍀","🍓"]},
+  {id:"tomato",name:"小番茄",type:"plant",stageEmoji:["🫘","🌱","🌿","🍅"]},
+  {id:"lilyOfValley",name:"铃兰",type:"plant",stageEmoji:["⚪","🌱","🌿","🔮"]},
+  {id:"hydrangea",name:"绣球花",type:"plant",stageEmoji:["⚪","🌱","🍃","💐"]}
+];
+//3.自然精灵8种
+const FairyConfig = [
+  {id:"flowerFairy",name:"花精灵",type:"fairy",stageEmoji:["✨","🌸","🧚","🧚‍♀️"]},
+  {id:"windFairy",name:"风精灵",type:"fairy",stageEmoji:["✨","🌪️","🪶","🧚"]},
+  {id:"fireFairy",name:"火精灵",type:"fairy",stageEmoji:["✨","🔥","🔸","🧚‍♂️"]},
+  {id:"waterFairy",name:"水精灵",type:"fairy",stageEmoji:["✨","💧","🌊","🧚"]},
+  {id:"treeFairy",name:"树精灵",type:"fairy",stageEmoji:["✨","🌱","🌳","🧚‍♀️"]},
+  {id:"starFairy",name:"星精灵",type:"fairy",stageEmoji:["✨","⭐","🌠","🧚"]},
+  {id:"moonFairy",name:"月精灵",type:"fairy",stageEmoji:["✨","🌙","☁️","🧚‍♀️"]},
+  {id:"forestFairy",name:"林间精灵",type:"fairy",stageEmoji:["✨","🍂","🦋","🧚"]}
+];
+//4.上古神兽12种（包含玉兔、九尾狐）
+const GodConfig = [
+  {id:"jadeRabbit",name:"玉兔",type:"god",stageEmoji:["🌙","🐇","🐰","🐇"]},
+  {id:"nineTailFox",name:"九尾狐",type:"god",stageEmoji:["✨","🦊","🌫️","🦊"]},
+  {id:"phoenix",name:"凤凰",type:"god",stageEmoji:["🔥","🐣","🕊️","🔥"]},
+  {id:"littleDragon",name:"小龙",type:"god",stageEmoji:["💎","🐉","🌫️","🐲"]},
+  {id:"unicorn",name:"独角兽",type:"god",stageEmoji:["✨","🦄","☁️","🦄"]},
+  {id:"whiteDeer",name:"灵白鹿",type:"god",stageEmoji:["✨","🦌","☁️","🦌"]},
+  {id:"qilin",name:"麒麟",type:"god",stageEmoji:["✨","🐎","🔥","🦄"]},
+  {id:"whiteZe",name:"白泽",type:"god",stageEmoji:["✨","🐐","☁️","🦌"]},
+  {id:"peacockGod",name:"仙孔雀",type:"god",stageEmoji:["✨","🐣","🦚","🦚"]},
+  {id:"mermaid",name:"人鱼仙",type:"god",stageEmoji:["💧","🧜‍♀️","🌊","🧜‍♀️"]},
+  {id:"pegasus",name:"天马",type:"god",stageEmoji:["✨","🐎","☁️","🦄"]},
+  {id:"snowWolf",name:"雪灵狼",type:"god",stageEmoji:["❄️","🐺","☁️","🐺"]}
+];
+
+// 合并全部数据
+const AllConfig = {
+  animal:AnimalConfig,
+  plant:PlantConfig,
+  fairy:FairyConfig,
+  god:GodConfig
+};
+// 类型中文映射
+const TypeNameMap = {
+  animal:"小动物",
+  plant:"盆栽植物",
+  fairy:"自然精灵",
+  god:"上古神兽"
+};
+
+// 四级培育容器容量规则
+const BagLevelConfig = [
+  {lv:1,name:"简易培育盒",capacity:1},
+  {lv:2,name:"双层培育架",capacity:2},
+  {lv:3,name:"中型培育区",capacity:3},
+  {lv:4,name:"满级综合培育园",capacity:4}
+];
+
+// 学识升级、成长阶段换算规则
+const LevelRule = {
+  getNextLevelNeed(lv) {
+    if(lv === 1) return 10;
+    if(lv === 2) return 15;
+    if(lv === 3) return 20;
+    return 25;
+  },
+  parseExp(totalExp) {
+    let lv = 1;
+    let remainExp = totalExp;
+    let need = this.getNextLevelNeed(lv);
+    while(remainExp >= need) {
+      remainExp -= need;
+      lv += 1;
+      need = this.getNextLevelNeed(lv);
+    }
+    const left = need - remainExp;
+    const percent = (remainExp / need) * 100;
+    return { lv, currExp: remainExp, leftExp: left, progressPercent: percent }
+  },
+  getStage(exp) {
+    const lvInfo = this.parseExp(exp);
+    if(lvInfo.lv === 1) return 1;
+    if(lvInfo.lv === 2) return 2;
+    if(lvInfo.lv === 3) return 3;
+    return 4;
+  }
+}
+
+// 全局存储
+let eggList = [];
+let studentItemList = [];
+let classList = [];
+let operateHistory = [];
+let targetEggIdx = null;
+let targetEditId = null;
+let currentSelectType = "animal";
+
+// DOM缓存
+const mainGardenDom = document.getElementById("mainGarden");
+const eggListDom = document.getElementById("eggList");
+const logListDom = document.getElementById("logList");
+const selectItemModal = document.getElementById("selectItemModal");
+const itemOptionBox = document.getElementById("itemOptionBox");
+const scoreModal = document.getElementById("scoreModal");
+const addClassModal = document.getElementById("addClassModal");
+const scoreNumInput = document.getElementById("scoreNumInput");
+const newClassName = document.getElementById("newClassName");
+const classSelect = document.getElementById("classSelect");
+const undoBtn = document.getElementById("undoBtn");
+const rankModal = document.getElementById("rankModal");
+const shopModal = document.getElementById("shopModal");
+const rankList = document.getElementById("rankList");
+const tabItems = document.querySelectorAll(".type-tab");
+const studentNameInput = document.getElementById("studentNameInput");
+
+// 标签切换
+tabItems.forEach(tab=>{
+  tab.onclick = ()=>{
+    tabItems.forEach(t=>t.classList.remove("active"));
+    tab.classList.add("active");
+    currentSelectType = tab.dataset.type;
+    renderItemOptions();
+  }
+})
+document.getElementById("cancelSelectItem").onclick = ()=>{
+  selectItemModal.style.display = "none";
+  targetEggIdx = null;
+  studentNameInput.value = "";
+}
+
+// 初始化班级
+function initClass() {
+  classList = ["四年级1班", "四年级2班", "四年级3班"];
+  renderClassSelect();
+}
+function renderClassSelect() {
+  classSelect.innerHTML = `<option value="">请选择班级</option>`;
+  classList.forEach(name=>{
+    const opt = document.createElement("option");
+    opt.value = name;
+    opt.innerText = name;
+    classSelect.appendChild(opt);
+  })
+}
+
+// 渲染右侧彩蛋仓库
+function renderEggList() {
+  eggListDom.innerHTML = "";
+  if(eggList.length === 0) {
+    eggListDom.innerHTML = `<div style="text-align:center;color:#aaa;padding:30px 0;font-size:13px;">暂无神秘彩蛋，点击下方领取</div>`;
+    return;
+  }
+  eggList.forEach((egg,idx)=>{
+    const div = document.createElement("div");
+    div.className = "egg-item";
+    div.innerHTML = `
+      <span class="egg-icon">✨</span>
+      <span>神秘彩蛋</span>
+      <button class="hatch-egg-btn" data-idx="${idx}">孵化培育</button>
+    `;
+    eggListDom.appendChild(div);
+  })
+  document.querySelectorAll(".hatch-egg-btn").forEach(btn=>{
+    btn.onclick = e=>{
+      targetEggIdx = Number(e.target.dataset.idx);
+      openSelectModal();
+    }
+  })
+}
+
+// 打开选择弹窗
+function openSelectModal() {
+  renderItemOptions();
+  selectItemModal.style.display = "flex";
+}
+// 渲染当前分类全部选项
+function renderItemOptions() {
+  itemOptionBox.innerHTML = "";
+  const list = AllConfig[currentSelectType];
+  list.forEach(item=>{
+    const div = document.createElement("div");
+    div.className = "item-option";
+    div.innerHTML = `
+      <div style="font-size:32px;margin-bottom:6px;">${item.stageEmoji[3]}</div>
+      <div>${item.name}</div>
+    `;
+    div.onclick = ()=>confirmSelect(item);
+    itemOptionBox.appendChild(div);
+  })
+}
+
+// 确认选择品类，生成卡片（增加姓名非空校验）
+function confirmSelect(itemData) {
+  const sName = studentNameInput.value.trim();
+  if(sName === "") {
+    alert("请输入学生姓名！");
+    return;
+  }
+  const egg = eggList.splice(targetEggIdx,1)[0];
+  egg.studentName = sName;
+  const newItem = {
+    id: Date.now(),
+    studentName: egg.studentName,
+    type: itemData.type,
+    name: itemData.name,
+    fullData: itemData,
+    exp: 1,
+    eggInfo: egg
+  };
+  studentItemList.push(newItem);
+  operateHistory.push({type:"hatch",itemId:newItem.id,egg:egg,data:itemData});
+  addLog(`【${egg.studentName}】孵化彩蛋，开始培育【${TypeNameMap[itemData.type]}：${itemData.name}】`);
+  selectItemModal.style.display = "none";
+  studentNameInput.value = "";
+  renderEggList();
+  renderAllCards();
+}
+
+// 领取彩蛋
+document.getElementById("getRandomEgg").onclick = ()=>{
+  const egg = {id:Date.now(),studentName:""};
+  eggList.push(egg);
+  addLog("领取1枚神秘彩蛋，点击孵化填写学生姓名并选择培育品类");
+  renderEggList();
+}
+
+// 渲染左侧全部培育卡片
+function renderAllCards() {
+  const allTag = document.querySelector(".filter-tag.active");
+  const ungroupTag = document.querySelectorAll(".filter-tag")[1];
+  allTag.innerText = `全部 ${studentItemList.length}`;
+  ungroupTag.innerText = `未分组 ${studentItemList.length}`;
+  if(studentItemList.length === 0) {
+    mainGardenDom.innerHTML = `<div class="empty-center-tip">还没有培育物，去右侧领取神秘彩蛋</div>`;
+    return;
+  }
+  mainGardenDom.innerHTML = "";
+  studentItemList.forEach(item=>{
+    const lvInfo = LevelRule.parseExp(item.exp);
+    const bagCfg = BagLevelConfig.find(b=>b.lv === lvInfo.lv);
+    const studentAll = studentItemList.filter(x=>x.studentName === item.studentName);
+    const nowCount = studentAll.length;
+    const stageNum = LevelRule.getStage(item.exp);
+    const emoji = item.fullData.stageEmoji[stageNum - 1];
+    const stageText = ["彩蛋/种子","幼年/嫩芽","亚成/多叶","成年/开花完全体"][stageNum - 1];
+    const isEggState = lvInfo.lv === 1 && item.exp === 1;
+    const isMaxLv = lvInfo.lv >= 4;
+    const typeText = TypeNameMap[item.type];
+
+    let cardClass = "",emojiClass = "",tagClass = "lv-tag";
+    if(isEggState) {
+      cardClass = "card-egg-state";
+      emojiClass = "emoji-egg";
+      tagClass = "lv-tag egg-tag";
+    } else {
+      if(lvInfo.lv === 1) cardClass = "card-lv1";
+      else if(lvInfo.lv === 2) cardClass = "card-lv2";
+      else if(lvInfo.lv === 3) cardClass = "card-lv3";
+      else cardClass = "card-lv4";
+      if(lvInfo.lv === 1) emojiClass = "emoji-lv1";
+      else if(lvInfo.lv === 2) emojiClass = "emoji-lv2";
+      else if(lvInfo.lv === 3) emojiClass = "emoji-lv3";
+      else emojiClass = "emoji-lv4";
+    }
+    let btnHtml = `<button class="btn-set-score" data-id="${item.id}">增减学识</button>`;
+    if(isMaxLv) {
+      btnHtml += `<button class="btn-rebirth" data-id="${item.id}">重置变回彩蛋</button>`;
+    }
+    const card = document.createElement("div");
+    card.className = `pet-card ${cardClass}`;
+    card.innerHTML = `
+      <div class="${tagClass}">${isEggState ? "彩蛋阶段" : "Lv."+lvInfo.lv}${isMaxLv?"（满级培育园）":""}</div>
+      <div class="card-more">⋮</div>
+      <div class="pet-emoji-box"><span class="${emojiClass}">${emoji}</span></div>
+      <div class="student-name">学生：${item.studentName}</div>
+      <span class="type-tag">${typeText}</span>
+      <div class="pet-stage">当前阶段：${stageText}</div>
+      <div class="pet-name">培育对象：${item.name}</div>
+      <div class="bag-info">📦${bagCfg.name}｜总数${nowCount}/${bagCfg.capacity}</div>
+      <div class="progress-title">
+        <span>培育学识进度</span>
+        <span>还差 ${lvInfo.leftExp} ✨</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${lvInfo.progressPercent}%"></div></div>
+      <div class="card-bottom-info">
+        <span>当前学识：${item.exp}</span>
+        <span>未分组</span>
+      </div>
+      <div class="operate-btn-group">${btnHtml}</div>
+    `;
+    mainGardenDom.appendChild(card);
+  })
+  // 按钮绑定
+  document.querySelectorAll(".btn-set-score").forEach(btn=>{
+    btn.onclick = e=>{
+      targetEditId = Number(e.target.dataset.id);
+      scoreModal.style.display = "flex";
+      scoreNumInput.value = "";
+    }
+  })
+  document.querySelectorAll(".btn-rebirth").forEach(btn=>{
+    btn.onclick = e=>{
+      const id = Number(e.target.dataset.id);
+      const obj = studentItemList.find(x=>x.id === id);
+      operateHistory.push({type:"rebirth",itemId:id,oldExp:obj.exp});
+      obj.exp = 1;
+      addLog(`【${obj.studentName}】${TypeNameMap[obj.type]}「${obj.name}」满级重置，变回神秘彩蛋`);
+      renderAllCards();
+    }
+  })
+}
+
+// 修改学识
+document.getElementById("confirmScore").onclick = ()=>{
+  const num = Number(scoreNumInput.value.trim());
+  if(isNaN(num)) return alert("请输入有效数字，正数加分，负数扣分");
+  const obj = studentItemList.find(x=>x.id === targetEditId);
+  const oldExp = obj.exp;
+  const oldLv = LevelRule.parseExp(oldExp).lv;
+  operateHistory.push({type:"score",itemId:obj.id,oldExp:oldExp,oldLv:oldLv});
+  obj.exp = Math.max(1, obj.exp + num);
+  const newLv = LevelRule.parseExp(obj.exp).lv;
+  addLog(`【${obj.studentName}】${TypeNameMap[obj.type]}「${obj.name}」学识变动 ${num>0?"+"+num:num}，Lv${oldLv}→Lv${newLv}`);
+  scoreModal.style.display = "none";
+  renderAllCards();
+}
+document.getElementById("cancelScore").onclick = ()=>scoreModal.style.display = "none";
+
+// 新增班级
+document.getElementById("addClassBtn").onclick = ()=>{
+  addClassModal.style.display = "flex";
+  newClassName.value = "";
+}
+document.getElementById("cancelAddClass").onclick = ()=>addClassModal.style.display = "none";
+document.getElementById("confirmAddClass").onclick = ()=>{
+  const name = newClassName.value.trim();
+  if(!name) return alert("请填写班级名称");
+  if(classList.includes(name)) return alert("该班级已存在");
+  classList.push(name);
+  renderClassSelect();
+  addLog(`新增班级：${name}`);
+  addClassModal.style.display = "none";
+}
+
+// 光荣榜
+document.getElementById("rankBtn").onclick = ()=>{
+  rankList.innerHTML = "";
+  const validList = studentItemList.filter(x=>{
+    const lv = LevelRule.parseExp(x.exp);
+    return !(lv.lv === 1 && x.exp === 1);
+  })
+  validList.sort((a,b)=>{
+    const lvA = LevelRule.parseExp(a.exp).lv;
+    const lvB = LevelRule.parseExp(b.exp).lv;
+    if(lvB !== lvA) return lvB - lvA;
+    return b.exp - a.exp;
+  })
+  if(validList.length === 0) {
+    rankList.innerHTML = `<div style="text-align:center;color:#999;padding:20px 0;">暂无培育记录</div>`;
+  } else {
+    validList.forEach((item,idx)=>{
+      const lvInfo = LevelRule.parseExp(item.exp);
+      const bag = BagLevelConfig.find(b=>b.lv === lvInfo.lv);
+      const studentCnt = studentItemList.filter(x=>x.studentName === item.studentName).length;
+      const stageTxt = ["彩蛋/种子","幼年/嫩芽","亚成/多叶","成年完全体"][LevelRule.getStage(item.exp)-1];
+      const div = document.createElement("div");
+      div.className = "rank-item";
+      div.innerHTML = `第${idx+1}名｜学生：${item.studentName}｜容器：${bag.name}｜总数${studentCnt}/${bag.capacity}｜Lv.${lvInfo.lv}｜【${TypeNameMap[item.type]}】${item.name}｜阶段：${stageTxt}｜学识：${item.exp}`;
+      rankList.appendChild(div);
+    })
+  }
+  rankModal.style.display = "flex";
+}
+document.getElementById("closeRank").onclick = ()=>rankModal.style.display = "none";
+
+// 小卖部
+document.getElementById("shopBtn").onclick = ()=>shopModal.style.display = "flex";
+document.getElementById("closeShop").onclick = ()=>shopModal.style.display = "none";
+
+// 撤回操作
+undoBtn.onclick = ()=>{
+  if(operateHistory.length === 0) return alert("暂无操作可以撤回");
+  const op = operateHistory.pop();
+  if(op.type === "score") {
+    const obj = studentItemList.find(x=>x.id === op.itemId);
+    obj.exp = op.oldExp;
+    addLog(`撤回：恢复【${obj.studentName}】培育学识`);
+  } else if(op.type === "hatch") {
+    const idx = studentItemList.findIndex(x=>x.id === op.itemId);
+    studentItemList.splice(idx,1);
+    eggList.push(op.egg);
+    addLog(`撤回：取消孵化，彩蛋返回仓库`);
+  } else if(op.type === "rebirth") {
+    const obj = studentItemList.find(x=>x.id === op.itemId);
+    obj.exp = op.oldExp;
+    addLog(`撤回：取消重置，恢复成年培育物`);
+  }
+  renderEggList();
+  renderAllCards();
+}
+
+// 日志
+function addLog(text) {
+  const time = new Date().toLocaleTimeString();
+  const div = document.createElement("div");
+  div.className = "log-item";
+  div.innerText = `[${time}] ${text}`;
+  logListDom.prepend(div);
+}
+
+// 初始化
+initClass();
+renderAllCards();
+renderEggList();
+</script>
+</body>
+</html>
